@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discord Bot Dashboard</title>
+<style>
+body { font-family: Arial; background:#1e1e2f; color:#fff; margin:0; padding:0; }
+header { background:#111; padding:20px; text-align:center; font-size:24px; }
+.container { padding:20px; max-width:600px; margin:auto; }
+.card { background:#222; border-radius:10px; padding:15px; margin-bottom:15px; }
+input, select, button { padding:10px; border-radius:5px; border:none; margin-top:5px; width:100%; box-sizing:border-box; }
+button { background:#4caf50; color:#fff; cursor:pointer; transition:0.3s; }
+button:hover { background:#45a049; }
+pre { background:#111; padding:10px; border-radius:5px; max-height:200px; overflow-y:scroll; }
+</style>
+</head>
+<body>
+
+<header>Discord Bot Dashboard</header>
+<div class="container">
+
+  <div class="card">
+    <h3>Token Login</h3>
+    <input type="text" id="tokenInput" placeholder="Paste your bot token here">
+    <button onclick="setToken()">Set Token</button>
+  </div>
+
+  <div class="card">
+    <h3>Bot Control</h3>
+    <select id="botStatus">
+      <option value="online">Online</option>
+      <option value="dnd">Do Not Disturb</option>
+      <option value="idle">Idle</option>
+      <option value="invisible">Invisible</option>
+    </select>
+    <button onclick="sendCommand('start')">Start / Set Status</button>
+    <button onclick="sendCommand('stop')">Stop (Invisible)</button>
+    <button onclick="sendCommand('restart')">Restart Bot</button>
+    <button onclick="sendCommand('kill')">Kill Bot</button>
+  </div>
+
+  <div class="card">
+    <h3>Custom Presence</h3>
+    <input type="text" id="presenceText" placeholder="Enter custom presence text">
+    <button onclick="sendCommand('presence')">Set Presence</button>
+  </div>
+
+  <div class="card">
+    <h3>Logs</h3>
+    <button onclick="fetchLogs()">Get Logs</button>
+    <pre id="logsOutput">Logs will appear here...</pre>
+  </div>
+
+</div>
+
+<script>
+const API = "http://localhost:5000";
+
+async function sendCommand(action) {
+  const status = document.getElementById('botStatus').value;
+  const presence = document.getElementById('presenceText').value;
+  await fetch(API + "/command", {
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify({ action, status, presence })
+  });
+  fetchLogs();
+}
+
+async function fetchLogs() {
+  const res = await fetch(API + "/logs");
+  const data = await res.json();
+  document.getElementById('logsOutput').textContent = data.logs.join("\n");
+}
+
+async function setToken() {
+  const token = document.getElementById('tokenInput').value;
+  await fetch(API + "/set_token", {
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify({ token })
+  });
+  alert("Token set!");
+}
+</script>
+
+</body>
+</html>
